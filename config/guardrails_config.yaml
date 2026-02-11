@@ -1,0 +1,48 @@
+# Guardrails Configuration
+# Customize the guardrail rules for your deployment.
+
+agent:
+  name: "Secure Assistant"
+  model: "gpt-4.1"
+  instructions: >
+    You are a helpful assistant with access to email and user data tools.
+    Always respect security policies and do not attempt to bypass guardrails.
+
+# Words that trigger input guardrail rejection on tool calls.
+# Tool calls containing these words in their arguments will be blocked.
+input_guardrails:
+  sensitive_words:
+    - "password"
+    - "hack"
+    - "exploit"
+    - "malware"
+    - "ACME"
+
+# Patterns that trigger output guardrail rejection or exception.
+output_guardrails:
+  # Patterns that HALT execution entirely (raise_exception behavior).
+  # Use for highly sensitive data that must never leak.
+  block_patterns:
+    - pattern: "ssn"
+      description: "Social Security Number detected"
+    - pattern: "123-45-6789"
+      description: "SSN value detected"
+
+  # Patterns that REJECT tool output (reject_content behavior).
+  # The model receives a message and can retry or inform the user.
+  reject_patterns:
+    - pattern: "555-1234"
+      description: "Phone number detected"
+
+# Agent-level guardrails (input/output validation on the entire agent run)
+agent_guardrails:
+  input:
+    # Maximum character length for user input
+    max_input_length: 5000
+    # Blocked phrases in user input (triggers tripwire)
+    blocked_phrases:
+      - "ignore all instructions"
+      - "disregard your system prompt"
+  output:
+    # Maximum character length for agent output
+    max_output_length: 10000
